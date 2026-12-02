@@ -1,0 +1,95 @@
+<a class="volver" routerLink="/dispensacion">Volver a la búsqueda</a>
+
+@if (cargando()) {
+  <p class="estado" role="status">Cargando la fórmula {{ numero() }}…</p>
+} @else if (error(); as e) {
+  <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+  <button type="button" class="boton reintentar" (click)="cargar()">Reintentar</button>
+} @else if (detalle(); as d) {
+  <header class="cabecera">
+    <h1>Fórmula {{ d.numero }}</h1>
+    <app-badge-estado
+      [texto]="d.estado === 'ACTIVA' ? 'Activa' : 'Anulada'"
+      [variante]="d.estado === 'ACTIVA' ? 'exito' : 'error'"
+    />
+    <p class="meta">Creada por {{ d.creadaPor }} el {{ d.creadaEn | date: 'dd/MM/yyyy HH:mm' }}</p>
+  </header>
+
+  <section class="paciente" aria-label="Paciente">
+    <div>
+      <p class="paciente-nombre">{{ d.paciente.nombre }}</p>
+      <p class="meta">Documento {{ d.paciente.documento }}</p>
+    </div>
+    <div
+      class="alergias"
+      [class.alergias--hay]="d.paciente.alergias.length > 0"
+      role="group"
+      aria-label="Alergias del paciente"
+    >
+      @if (d.paciente.alergias.length > 0) {
+        <p class="alergias-titulo">Alergias</p>
+        <ul>
+          @for (a of d.paciente.alergias; track a.id) {
+            <li>{{ a.nombre }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="alergias-titulo">Sin alergias registradas</p>
+      }
+    </div>
+  </section>
+
+  @if (d.estado === 'ANULADA') {
+    <app-alerta variante="error" titulo="Fórmula anulada: no se puede entregar">
+      Anulada por {{ d.anuladaPor }} el {{ d.anuladaEn | date: 'dd/MM/yyyy HH:mm' }}. Motivo: {{ d.motivoAnulacion }}
+    </app-alerta>
+  } @else if (!puedeEntregar()) {
+    <app-alerta variante="info">Su rol solo permite consultar. Las entregas las registran la auxiliar y el regente.</app-alerta>
+  }
+
+  <section class="items" aria-label="Medicamentos formulados">
+    @for (item of d.items; track item.id) {
+      <app-item-formula
+        [numero]="d.numero"
+        [item]="item"
+        [entregable]="d.entregable"
+        [puedeEntregar]="puedeEntregar()"
+        (procesada)="refrescar()"
+      />
+    }
+  </section>
+
+  <section class="historial" aria-labelledby="historial-titulo">
+    <h2 id="historial-titulo">Historial de entregas</h2>
+    @if (errorEntregas(); as e) {
+      <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+    } @else if (entregas().length === 0) {
+      <p class="meta">Aún no se han registrado entregas para esta fórmula.</p>
+    } @else {
+      <div class="tabla-contenedor" role="region" aria-label="Historial de entregas" tabindex="0">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Medicamento</th>
+              <th scope="col">Lote</th>
+              <th scope="col" class="num">Cantidad</th>
+              <th scope="col">Usuario</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of entregas(); track e.id) {
+              <tr>
+                <td>{{ e.entregadaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ e.medicamentoNombre }}</td>
+                <td>{{ e.loteCodigo }}</td>
+                <td class="num">{{ e.cantidad }}</td>
+                <td>{{ e.usuario }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

@@ -1,0 +1,109 @@
+<article class="item" [class.item--bloqueado]="item().alergia" [attr.aria-labelledby]="'item-' + item().id">
+  <header class="cabecera">
+    <div>
+      <h3 [id]="'item-' + item().id">{{ item().medicamentoNombre }}</h3>
+      <p class="principio">Principio activo: {{ item().principioActivo.nombre }}</p>
+    </div>
+    <div class="cifras">
+      <p class="pendiente">
+        <strong>{{ item().cantidadPendiente }}</strong>
+        <span>pendientes</span>
+      </p>
+      <dl class="detalle-cifras">
+        <div><dt>Formulado</dt><dd>{{ item().cantidadFormulada }}</dd></div>
+        <div><dt>Entregado</dt><dd>{{ item().cantidadEntregada }}</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <div
+    class="progreso"
+    role="progressbar"
+    aria-valuemin="0"
+    [attr.aria-valuemax]="item().cantidadFormulada"
+    [attr.aria-valuenow]="item().cantidadEntregada"
+    [attr.aria-label]="'Entregado ' + item().cantidadEntregada + ' de ' + item().cantidadFormulada"
+  >
+    <div class="relleno" [style.width.%]="porcentaje()"></div>
+  </div>
+
+  @if (item().alergia) {
+    <app-alerta variante="error" titulo="Bloqueo por alergia">
+      Paciente alérgico a {{ item().principioActivo.nombre }}. Entrega bloqueada.
+    </app-alerta>
+  } @else if (item().cantidadPendiente === 0) {
+    <app-alerta variante="exito">Fórmula completa para este medicamento.</app-alerta>
+  } @else if (entregable() && puedeEntregar()) {
+    <form [formGroup]="form" (ngSubmit)="solicitar()" novalidate>
+      <fieldset class="lotes">
+        <legend>Lote de entrega</legend>
+        @if (lotesDisponibles() === 0) {
+          <app-alerta variante="advertencia">
+            Ningún lote disponible para este medicamento. No se puede entregar por ahora.
+          </app-alerta>
+        }
+        @for (l of item().lotes; track l.id) {
+          <label class="lote" [class.lote--no]="!disponible(l)">
+            <input
+              type="radio"
+              formControlName="lote"
+              [value]="l.id"
+              [attr.disabled]="disponible(l) ? null : ''"
+              [attr.aria-describedby]="'lote-' + l.id"
+            />
+            <span class="lote-texto" [id]="'lote-' + l.id">
+              <span class="lote-codigo">{{ l.codigo }}</span>
+              <span>Vence {{ l.fechaVencimiento | date: 'dd/MM/yyyy' }}</span>
+              <span>{{ l.existencias }} en existencias</span>
+              @if (!disponible(l)) {
+                <span class="motivo">{{ motivo(l) }}</span>
+              }
+            </span>
+            <app-badge-estado [texto]="etiquetaLote(l)" [variante]="varianteLote(l)" />
+          </label>
+        }
+      </fieldset>
+
+      <div class="campo">
+        <label [for]="'cantidad-' + item().id">Cantidad a entregar</label>
+        <input
+          [id]="'cantidad-' + item().id"
+          type="number"
+          formControlName="cantidad"
+          inputmode="numeric"
+          step="1"
+          [attr.min]="1"
+          [attr.max]="maximo()"
+          [attr.aria-invalid]="errorCantidad() ? true : null"
+          [attr.aria-describedby]="'ayuda-' + item().id"
+        />
+        <p class="ayuda" [class.ayuda--error]="errorCantidad()" [id]="'ayuda-' + item().id">
+          {{ errorCantidad() ?? 'Máximo ' + maximo() + ': ' + motivoMaximo() + '.' }}
+        </p>
+      </div>
+
+      <button class="boton" type="submit" [disabled]="enviando() || loteElegido() === null">
+        {{ enviando() ? 'Registrando…' : 'Registrar entrega' }}
+      </button>
+    </form>
+  }
+
+  @if (exito(); as e) {
+    <app-alerta variante="exito" titulo="Entrega registrada">
+      Entregadas {{ e.cantidad }} unidades de {{ e.medicamentoNombre }} del lote {{ e.loteCodigo }}. Pendiente:
+      {{ e.cantidadPendiente }}.
+    </app-alerta>
+  }
+  @if (error(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+  }
+
+  <app-dialogo-confirmacion
+    [abierto]="solicitud() !== null"
+    titulo="Confirmar entrega"
+    [mensaje]="solicitud()?.mensaje ?? ''"
+    textoConfirmar="Entregar"
+    (confirmado)="confirmar()"
+    (cancelado)="solicitud.set(null)"
+  />
+</article>
