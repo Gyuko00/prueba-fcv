@@ -1,0 +1,36 @@
+.volver {
+  justify-self: start;
+  color: var(--marca);
+  font-weight: 600;
+}
+h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+}
+.nuevo {
+  display: grid;
+  gap: 0.75rem;
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--panel);
+}
+form .boton {
+  align-self: flex-end;
+}
+.fecha {
+  min-height: 36px;
+  border: 1px solid #7a8d95;
+  border-radius: var(--radio);
+  font: inherit;
+}
+ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}

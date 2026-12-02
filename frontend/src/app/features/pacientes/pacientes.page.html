@@ -1,0 +1,92 @@
+<div class="pagina">
+  <div class="pagina-cabecera">
+    <h1>Pacientes</h1>
+    @if (puedeEscribir()) {
+      <a class="boton" routerLink="/pacientes/nuevo">Nuevo paciente</a>
+    }
+  </div>
+
+  <form class="filtros" (submit)="$event.preventDefault(); cargar(0)">
+    <div class="campo">
+      <label for="q">Buscar por documento o nombre</label>
+      <input id="q" type="search" [formControl]="q" autocomplete="off" />
+    </div>
+    <button class="boton" type="submit" [disabled]="cargando()">Buscar</button>
+  </form>
+
+  @if (mensaje(); as m) {
+    <app-alerta variante="exito">{{ m }}</app-alerta>
+  }
+  @if (errorEliminar(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+  }
+
+  <div aria-live="polite">
+    @if (cargando()) {
+      <p class="texto-suave" role="status">Cargando pacientes…</p>
+    } @else if (error(); as e) {
+      <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+    } @else if (pagina(); as p) {
+      @if (p.content.length === 0) {
+        <p class="texto-suave">No hay pacientes que coincidan con la búsqueda.</p>
+      } @else {
+        <div class="tabla-contenedor" role="region" aria-label="Listado de pacientes" tabindex="0">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Documento</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Alergias</th>
+                @if (puedeEscribir()) {
+                  <th scope="col">Acciones</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (pac of p.content; track pac.id) {
+                <tr>
+                  <td>{{ pac.documento }}</td>
+                  <td>{{ pac.nombre }}</td>
+                  <td>
+                    @for (a of pac.alergias; track a.id; let ultimo = $last) {
+                      {{ a.nombre }}{{ ultimo ? '' : ', ' }}
+                    } @empty {
+                      Ninguna
+                    }
+                  </td>
+                  @if (puedeEscribir()) {
+                    <td>
+                      <div class="acciones-fila">
+                        <a class="boton-secundario boton-compacto" [routerLink]="['/pacientes', pac.id, 'editar']">
+                          Editar<span class="sr-only"> a {{ pac.nombre }}</span>
+                        </a>
+                        <button type="button" class="boton-peligro boton-compacto" (click)="porEliminar.set(pac)">
+                          Eliminar<span class="sr-only"> a {{ pac.nombre }}</span>
+                        </button>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginador
+          [pagina]="p.page.number"
+          [totalPaginas]="p.page.totalPages"
+          [total]="p.page.totalElements"
+          (cambiar)="cargar($event)"
+        />
+      }
+    }
+  </div>
+
+  <app-dialogo-confirmacion
+    [abierto]="porEliminar() !== null"
+    titulo="Eliminar paciente"
+    [mensaje]="'¿Eliminar a ' + (porEliminar()?.nombre ?? '') + ' (documento ' + (porEliminar()?.documento ?? '') + ')?'"
+    textoConfirmar="Eliminar"
+    (confirmado)="eliminar()"
+    (cancelado)="porEliminar.set(null)"
+  />
+</div>

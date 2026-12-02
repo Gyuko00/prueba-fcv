@@ -1,9 +1,3 @@
-/** Respuesta paginada del backend (Spring `PagedModel`). */
-export interface PagedModel<T> {
-  content: T[];
-  page: { size: number; number: number; totalElements: number; totalPages: number };
-}
-
 export type EstadoFormula ='ACTIVA' | 'ANULADA';
 export type EstadoLote = 'DISPONIBLE' | 'PROXIMO_A_VENCER' | 'VENCIDO';
 

@@ -21,6 +21,9 @@
   align-items: center;
   gap: 0.5rem 1rem;
 }
+.anular {
+  margin-left: auto;
+}
 .paciente {
   display: flex;
   flex-wrap: wrap;

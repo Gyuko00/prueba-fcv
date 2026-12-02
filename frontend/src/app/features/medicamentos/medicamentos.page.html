@@ -1,0 +1,81 @@
+<div class="pagina">
+  <div class="pagina-cabecera">
+    <h1>Medicamentos e inventario</h1>
+    <a class="boton" routerLink="/medicamentos/nuevo">Nuevo medicamento</a>
+  </div>
+
+  <form class="filtros" (submit)="$event.preventDefault(); cargar(0)">
+    <div class="campo">
+      <label for="q">Buscar por nombre</label>
+      <input id="q" type="search" [formControl]="q" autocomplete="off" />
+    </div>
+    <button class="boton" type="submit" [disabled]="cargando()">Buscar</button>
+  </form>
+
+  @if (mensaje(); as m) {
+    <app-alerta variante="exito">{{ m }}</app-alerta>
+  }
+  @if (errorEliminar(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+  }
+
+  <div aria-live="polite">
+    @if (cargando()) {
+      <p class="texto-suave" role="status">Cargando medicamentos…</p>
+    } @else if (error(); as e) {
+      <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+    } @else if (pagina(); as p) {
+      @if (p.content.length === 0) {
+        <p class="texto-suave">No hay medicamentos que coincidan con la búsqueda.</p>
+      } @else {
+        <div class="tabla-contenedor" role="region" aria-label="Listado de medicamentos" tabindex="0">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Medicamento</th>
+                <th scope="col">Principio activo</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of p.content; track m.id) {
+                <tr>
+                  <td>{{ m.nombre }}</td>
+                  <td>{{ m.principioActivo.nombre }}</td>
+                  <td>
+                    <div class="acciones-fila">
+                      <a class="boton-secundario boton-compacto" [routerLink]="['/medicamentos', m.id]">
+                        Lotes<span class="sr-only"> de {{ m.nombre }}</span>
+                      </a>
+                      <a class="boton-secundario boton-compacto" [routerLink]="['/medicamentos', m.id, 'editar']">
+                        Editar<span class="sr-only"> {{ m.nombre }}</span>
+                      </a>
+                      <button type="button" class="boton-peligro boton-compacto" (click)="porEliminar.set(m)">
+                        Eliminar<span class="sr-only"> {{ m.nombre }}</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginador
+          [pagina]="p.page.number"
+          [totalPaginas]="p.page.totalPages"
+          [total]="p.page.totalElements"
+          (cambiar)="cargar($event)"
+        />
+      }
+    }
+  </div>
+
+  <app-dialogo-confirmacion
+    [abierto]="porEliminar() !== null"
+    titulo="Eliminar medicamento"
+    [mensaje]="'¿Eliminar ' + (porEliminar()?.nombre ?? '') + '?'"
+    textoConfirmar="Eliminar"
+    (confirmado)="eliminar()"
+    (cancelado)="porEliminar.set(null)"
+  />
+</div>

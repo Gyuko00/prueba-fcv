@@ -6,6 +6,8 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { ApiError } from '../../../../core/http/api-error';
 import { Alerta } from '../../../../shared/alerta/alerta';
 import { BadgeEstado } from '../../../../shared/badge-estado/badge-estado';
+import { DialogoConfirmacion } from '../../../../shared/dialogo-confirmacion/dialogo-confirmacion';
+import { HistorialEntregas } from '../../components/historial-entregas/historial-entregas';
 import { ItemFormulaComponent } from '../../components/item-formula/item-formula';
 import { FormulasApiService } from '../../data-access/formulas-api.service';
 import { EntregaResponse, FormulaDetalle } from '../../data-access/formulas.models';
@@ -13,7 +15,7 @@ import { EntregaResponse, FormulaDetalle } from '../../data-access/formulas.mode
 @Component({
   selector: 'app-formula-detalle-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, Alerta, BadgeEstado, ItemFormulaComponent],
+  imports: [DatePipe, RouterLink, Alerta, BadgeEstado, ItemFormulaComponent, HistorialEntregas, DialogoConfirmacion],
   templateUrl: './formula-detalle.page.html',
   styleUrl: './formula-detalle.page.css',
 })
@@ -30,6 +32,27 @@ export class FormulaDetallePage {
   protected readonly errorEntregas = signal<ApiError | null>(null);
 
   protected readonly puedeEntregar = computed(() => this.auth.tieneRol('AUXILIAR', 'REGENTE'));
+  protected readonly puedeAnular = computed(() => this.auth.tieneRol('MEDICO', 'REGENTE'));
+  protected readonly anulando = signal(false);
+  protected readonly errorAnulacion = signal<ApiError | null>(null);
+  /** Llega desde la creación de la fórmula (estado de navegación). */
+  protected readonly creada = signal<boolean>(history.state?.creada === true);
+
+  protected anular(motivo: string): void {
+    this.anulando.set(false);
+    this.errorAnulacion.set(null);
+    this.api.anular(this.numero(), motivo).subscribe({
+      next: (d) => {
+        this.creada.set(false);
+        this.detalle.set(d);
+        this.cargarEntregas();
+      },
+      error: (e: ApiError) => {
+        this.errorAnulacion.set(e);
+        this.cargar();
+      },
+    });
+  }
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {

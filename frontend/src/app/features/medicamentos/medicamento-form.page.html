@@ -1,0 +1,66 @@
+<div class="pagina">
+  <a class="volver" routerLink="/medicamentos">Volver a medicamentos</a>
+  <h1>{{ edicion ? 'Editar medicamento' : 'Nuevo medicamento' }}</h1>
+
+  @if (error(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">
+      {{ e.detalle }}
+      @if (erroresSueltos().length > 0) {
+        <ul>
+          @for (m of erroresSueltos(); track m) {
+            <li>{{ m }}</li>
+          }
+        </ul>
+      }
+    </app-alerta>
+  }
+
+  @if (cargando()) {
+    <p class="texto-suave" role="status">Cargando medicamento…</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input
+          id="nombre"
+          type="text"
+          formControlName="nombre"
+          autocomplete="off"
+          [attr.aria-invalid]="errorNombre() ? true : null"
+          [attr.aria-describedby]="errorNombre() ? 'nombre-error' : null"
+        />
+        @if (errorNombre(); as msg) {
+          <p class="campo-error" id="nombre-error">{{ msg }}</p>
+        }
+      </div>
+
+      <div>
+        <app-autocompletar
+          id="principio"
+          etiqueta="Principio activo"
+          placeholder="Escriba al menos 2 letras"
+          [texto]="principioInicial()"
+          [opciones]="sugerencias()"
+          [cargando]="buscando()"
+          [permitirLibre]="true"
+          [invalido]="errorPrincipio() !== null"
+          [describedBy]="errorPrincipio() ? 'principio-error' : null"
+          (consultar)="buscarPrincipios($event)"
+          (textoChange)="escribirPrincipio($event)"
+        />
+        @if (errorPrincipio(); as msg) {
+          <p class="campo-error" id="principio-error">{{ msg }}</p>
+        } @else {
+          <p class="ayuda">Si no existe, se crea al guardar.</p>
+        }
+      </div>
+
+      <div class="acciones-fila">
+        <button class="boton" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Guardando…' : edicion ? 'Guardar cambios' : 'Crear medicamento' }}
+        </button>
+        <a class="boton-secundario" routerLink="/medicamentos">Cancelar</a>
+      </div>
+    </form>
+  }
+</div>

@@ -1,0 +1,84 @@
+<div class="pagina">
+  <div class="pagina-cabecera">
+    <h1>Fórmulas</h1>
+    @if (esMedico) {
+      <a class="boton" routerLink="/formulas/nueva">Nueva fórmula</a>
+    }
+  </div>
+
+  <form class="filtros" [formGroup]="filtros" (ngSubmit)="filtrar()" novalidate>
+    <div class="campo">
+      <label for="f-documento">Documento del paciente</label>
+      <input
+        id="f-documento"
+        type="text"
+        inputmode="numeric"
+        formControlName="documento"
+        [attr.aria-invalid]="errorDocumento() ? true : null"
+        [attr.aria-describedby]="errorDocumento() ? 'f-documento-error' : null"
+      />
+      @if (errorDocumento(); as msg) {
+        <p class="campo-error" id="f-documento-error">{{ msg }}</p>
+      }
+    </div>
+    <div class="campo">
+      <label for="f-estado">Estado</label>
+      <select id="f-estado" formControlName="estado">
+        <option value="">Todos</option>
+        <option value="ACTIVA">Activa</option>
+        <option value="ANULADA">Anulada</option>
+      </select>
+    </div>
+    <button class="boton" type="submit" [disabled]="cargando()">Filtrar</button>
+  </form>
+
+  <div aria-live="polite">
+    @if (cargando()) {
+      <p class="texto-suave" role="status">Cargando fórmulas…</p>
+    } @else if (error(); as e) {
+      <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+    } @else if (pagina(); as p) {
+      @if (p.content.length === 0) {
+        <p class="texto-suave">No hay fórmulas con esos filtros.</p>
+      } @else {
+        <div class="tabla-contenedor" role="region" aria-label="Listado de fórmulas" tabindex="0">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Fórmula</th>
+                <th scope="col">Paciente</th>
+                <th scope="col">Documento</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Fecha</th>
+                <th scope="col" class="num">Medicamentos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of p.content; track f.numero) {
+                <tr>
+                  <td><a [routerLink]="['/dispensacion', f.numero]">{{ f.numero }}</a></td>
+                  <td>{{ f.nombrePaciente }}</td>
+                  <td>{{ f.documentoPaciente }}</td>
+                  <td>
+                    <app-badge-estado
+                      [texto]="f.estado === 'ACTIVA' ? 'Activa' : 'Anulada'"
+                      [variante]="f.estado === 'ACTIVA' ? 'exito' : 'error'"
+                    />
+                  </td>
+                  <td>{{ f.creadaEn | date: 'dd/MM/yyyy' }}</td>
+                  <td class="num">{{ f.totalItems }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginador
+          [pagina]="p.page.number"
+          [totalPaginas]="p.page.totalPages"
+          [total]="p.page.totalElements"
+          (cambiar)="cargar($event)"
+        />
+      }
+    }
+  </div>
+</div>

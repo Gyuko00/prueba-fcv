@@ -2,13 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { PagedModel } from '../../../core/http/paged-model';
 import {
   EntregaRequest,
   EntregaResponse,
   FiltroFormulas,
   FormulaDetalle,
   FormulaResumen,
-  PagedModel,
 } from './formulas.models';
 
 @Injectable({ providedIn: 'root' })

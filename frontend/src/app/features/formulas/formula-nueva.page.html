@@ -1,0 +1,129 @@
+<div class="pagina">
+  <a class="volver" routerLink="/formulas">Volver a fórmulas</a>
+  <h1>Nueva fórmula</h1>
+
+  @if (error(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">
+      {{ e.detalle }}
+      @if (erroresSueltos().length > 0) {
+        <ul>
+          @for (m of erroresSueltos(); track m) {
+            <li>{{ m }}</li>
+          }
+        </ul>
+      }
+    </app-alerta>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <section class="bloque" aria-labelledby="t-paciente">
+      <h2 id="t-paciente">Paciente</h2>
+      <div class="campo documento">
+        <label for="documento">Documento del paciente</label>
+        <input
+          id="documento"
+          type="text"
+          inputmode="numeric"
+          formControlName="documento"
+          (blur)="buscarPaciente()"
+          [attr.aria-invalid]="errorDocumento() ? true : null"
+          [attr.aria-describedby]="errorDocumento() ? 'documento-error' : null"
+        />
+        @if (errorDocumento(); as msg) {
+          <p class="campo-error" id="documento-error">{{ msg }}</p>
+        }
+      </div>
+      <div aria-live="polite">
+        @if (buscandoPaciente()) {
+          <p class="texto-suave" role="status">Buscando paciente…</p>
+        } @else if (errorPaciente(); as msg) {
+          <app-alerta variante="advertencia">{{ msg }}</app-alerta>
+        } @else if (paciente(); as p) {
+          <div class="paciente-datos">
+            <p class="paciente-nombre">{{ p.nombre }}</p>
+            @if (p.alergias.length > 0) {
+              <p class="alergias">
+                Alergias:
+                @for (a of p.alergias; track a.id) {
+                  <span class="alergia">{{ a.nombre }}</span>
+                }
+              </p>
+            } @else {
+              <p class="texto-suave">Sin alergias registradas.</p>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="t-items">
+      <h2 id="t-items">Medicamentos</h2>
+      @for (g of items.controls; track g; let i = $index) {
+        <div class="item" role="group" [attr.aria-label]="'Medicamento ' + (i + 1)">
+          <div class="item-campos">
+            <app-autocompletar
+              [id]="'medicamento-' + i"
+              etiqueta="Medicamento"
+              placeholder="Escriba al menos 2 letras"
+              [opciones]="filaActiva() === i ? opcionesBusqueda() : sinOpciones"
+              [cargando]="filaActiva() === i && buscandoMedicamento()"
+              [mensajeVacio]="filaActiva() === i ? sinResultados() : null"
+              [invalido]="errorMedicamento(g) !== null"
+              [describedBy]="errorMedicamento(g) ? 'medicamento-' + i + '-error' : null"
+              (consultar)="consultarMedicamentos(i, $event)"
+              (elegido)="elegirMedicamento(g, $event)"
+              (textoChange)="editarMedicamento(g, $event)"
+            />
+            @if (errorMedicamento(g); as msg) {
+              <p class="campo-error" [id]="'medicamento-' + i + '-error'">{{ msg }}</p>
+            }
+            <div class="campo cantidad" [formGroup]="g">
+              <label [for]="'cantidad-' + i">Cantidad</label>
+              <input
+                [id]="'cantidad-' + i"
+                type="number"
+                inputmode="numeric"
+                step="1"
+                formControlName="cantidad"
+                [attr.aria-invalid]="errorCantidad(g) ? true : null"
+                [attr.aria-describedby]="errorCantidad(g) ? 'cantidad-' + i + '-error' : null"
+              />
+              @if (errorCantidad(g); as msg) {
+                <p class="campo-error" [id]="'cantidad-' + i + '-error'">{{ msg }}</p>
+              }
+            </div>
+          </div>
+          @if (advertencia(g); as aviso) {
+            <app-alerta variante="advertencia" titulo="Posible alergia">{{ aviso }}</app-alerta>
+          }
+          <button
+            type="button"
+            class="boton-secundario boton-compacto"
+            [disabled]="items.length === 1"
+            (click)="quitarItem(i)"
+          >
+            Quitar medicamento {{ i + 1 }}
+          </button>
+        </div>
+      }
+
+      @if (repetidos().length > 0) {
+        <p class="campo-error" role="alert">
+          Medicamento repetido: {{ repetidos().join(', ') }}. Cada medicamento solo puede aparecer una vez.
+        </p>
+      }
+      @if (items.hasError('minItems')) {
+        <p class="campo-error">Agregue al menos un medicamento.</p>
+      }
+
+      <button type="button" class="boton-secundario" [disabled]="items.length >= maxItems" (click)="agregarItem()">
+        Agregar medicamento
+      </button>
+      <p class="ayuda">De 1 a {{ maxItems }} medicamentos; cantidad de 1 a 10000 por medicamento.</p>
+    </section>
+
+    <button class="boton" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando…' : 'Crear fórmula' }}
+    </button>
+  </form>
+</div>

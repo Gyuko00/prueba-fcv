@@ -1,0 +1,150 @@
+<div class="pagina">
+  <a class="volver" routerLink="/medicamentos">Volver a medicamentos</a>
+
+  @if (cargando()) {
+    <p class="texto-suave" role="status">Cargando lotes…</p>
+  } @else if (error(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+  } @else if (medicamento(); as m) {
+    <header>
+      <h1>{{ m.nombre }}</h1>
+      <p class="texto-suave">Principio activo: {{ m.principioActivo.nombre }}</p>
+    </header>
+
+    @if (mensaje(); as msg) {
+      <app-alerta variante="exito">{{ msg }}</app-alerta>
+    }
+    @if (errorEliminar(); as e) {
+      <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+    }
+    @if (errorEdicion(); as e) {
+      <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">{{ e.detalle }}</app-alerta>
+    }
+
+    <section aria-labelledby="t-lotes">
+      <h2 id="t-lotes">Lotes</h2>
+      @if (lotes().length === 0) {
+        <p class="texto-suave">Este medicamento aún no tiene lotes. Cree el primero abajo.</p>
+      } @else {
+        <div class="tabla-contenedor" role="region" aria-label="Lotes del medicamento" tabindex="0">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Lote</th>
+                <th scope="col">Vencimiento</th>
+                <th scope="col" class="num">Existencias</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of lotes(); track l.id) {
+                <tr>
+                  <td>{{ l.codigo }}</td>
+                  <td>
+                    @if (editandoId() === l.id) {
+                      <label class="sr-only" [for]="'venc-' + l.id">Nuevo vencimiento del lote {{ l.codigo }}</label>
+                      <input class="fecha" [id]="'venc-' + l.id" type="date" [formControl]="fechaEdicion" />
+                    } @else {
+                      {{ l.fechaVencimiento | date: 'dd/MM/yyyy' }}
+                    }
+                  </td>
+                  <td class="num">{{ l.existencias }}</td>
+                  <td><app-badge-estado [texto]="etiquetaEstado(l)" [variante]="variante(l)" /></td>
+                  <td>
+                    <div class="acciones-fila">
+                      @if (editandoId() === l.id) {
+                        <button type="button" class="boton boton-compacto" (click)="guardarEdicion()">Guardar</button>
+                        <button type="button" class="boton-secundario boton-compacto" (click)="editandoId.set(null)">
+                          Cancelar
+                        </button>
+                      } @else {
+                        <button type="button" class="boton-secundario boton-compacto" (click)="editar(l)">
+                          Editar vencimiento<span class="sr-only"> del lote {{ l.codigo }}</span>
+                        </button>
+                        <button type="button" class="boton-peligro boton-compacto" (click)="porEliminar.set(l)">
+                          Eliminar<span class="sr-only"> el lote {{ l.codigo }}</span>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="nuevo" aria-labelledby="t-nuevo">
+      <h2 id="t-nuevo">Nuevo lote</h2>
+      @if (errorCrear(); as e) {
+        <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">
+          {{ e.detalle }}
+          @if (erroresSueltos().length > 0) {
+            <ul>
+              @for (msg of erroresSueltos(); track msg) {
+                <li>{{ msg }}</li>
+              }
+            </ul>
+          }
+        </app-alerta>
+      }
+      <form [formGroup]="form" (ngSubmit)="crearLote()" novalidate>
+        <div class="campo">
+          <label for="codigo">Código del lote</label>
+          <input
+            id="codigo"
+            type="text"
+            formControlName="codigo"
+            autocomplete="off"
+            (input)="mayusculas()"
+            [attr.aria-invalid]="errorCampo('codigo') ? true : null"
+            [attr.aria-describedby]="errorCampo('codigo') ? 'codigo-error' : null"
+          />
+          @if (errorCampo('codigo'); as msg) {
+            <p class="campo-error" id="codigo-error">{{ msg }}</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="vencimiento">Vencimiento</label>
+          <input
+            id="vencimiento"
+            type="date"
+            formControlName="fechaVencimiento"
+            [attr.aria-invalid]="errorCampo('fechaVencimiento') ? true : null"
+            [attr.aria-describedby]="errorCampo('fechaVencimiento') ? 'vencimiento-error' : null"
+          />
+          @if (errorCampo('fechaVencimiento'); as msg) {
+            <p class="campo-error" id="vencimiento-error">{{ msg }}</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="existencias">Existencias</label>
+          <input
+            id="existencias"
+            type="number"
+            inputmode="numeric"
+            step="1"
+            formControlName="existencias"
+            [attr.aria-invalid]="errorCampo('existencias') ? true : null"
+            [attr.aria-describedby]="errorCampo('existencias') ? 'existencias-error' : null"
+          />
+          @if (errorCampo('existencias'); as msg) {
+            <p class="campo-error" id="existencias-error">{{ msg }}</p>
+          }
+        </div>
+        <button class="boton" type="submit" [disabled]="creando()">{{ creando() ? 'Creando…' : 'Crear lote' }}</button>
+      </form>
+    </section>
+  }
+
+  <app-dialogo-confirmacion
+    [abierto]="porEliminar() !== null"
+    titulo="Eliminar lote"
+    [mensaje]="'¿Eliminar el lote ' + (porEliminar()?.codigo ?? '') + '?'"
+    textoConfirmar="Eliminar"
+    (confirmado)="eliminar()"
+    (cancelado)="porEliminar.set(null)"
+  />
+</div>

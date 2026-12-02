@@ -1,0 +1,93 @@
+<div class="pagina">
+  <a class="volver" routerLink="/pacientes">Volver a pacientes</a>
+  <h1>{{ edicion ? 'Editar paciente' : 'Nuevo paciente' }}</h1>
+
+  @if (error(); as e) {
+    <app-alerta variante="error" [titulo]="e.titulo" [codigo]="e.codigo">
+      {{ e.detalle }}
+      @if (erroresSueltos().length > 0) {
+        <ul>
+          @for (m of erroresSueltos(); track m) {
+            <li>{{ m }}</li>
+          }
+        </ul>
+      }
+    </app-alerta>
+  }
+
+  @if (cargando()) {
+    <p class="texto-suave" role="status">Cargando paciente…</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+      <div class="campo">
+        <label for="documento">Documento</label>
+        <input
+          id="documento"
+          type="text"
+          inputmode="numeric"
+          formControlName="documento"
+          [attr.aria-invalid]="errorDocumento() ? true : null"
+          [attr.aria-describedby]="errorDocumento() ? 'documento-error' : 'documento-ayuda'"
+        />
+        @if (errorDocumento(); as msg) {
+          <p class="campo-error" id="documento-error">{{ msg }}</p>
+        } @else {
+          <p class="ayuda" id="documento-ayuda">De 5 a 15 dígitos.</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="nombre">Nombre completo</label>
+        <input
+          id="nombre"
+          type="text"
+          formControlName="nombre"
+          autocomplete="off"
+          [attr.aria-invalid]="errorNombre() ? true : null"
+          [attr.aria-describedby]="errorNombre() ? 'nombre-error' : null"
+        />
+        @if (errorNombre(); as msg) {
+          <p class="campo-error" id="nombre-error">{{ msg }}</p>
+        }
+      </div>
+
+      <fieldset class="alergias">
+        <legend>Alergias a principios activos</legend>
+        @if (form.controls.alergias.value.length > 0) {
+          <ul class="chips" aria-label="Alergias registradas">
+            @for (a of form.controls.alergias.value; track a) {
+              <li class="chip">
+                {{ a }}
+                <button type="button" [attr.aria-label]="'Quitar alergia ' + a" (click)="quitarAlergia(a)">×</button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="texto-suave">Sin alergias registradas.</p>
+        }
+        <app-autocompletar
+          id="alergia"
+          etiqueta="Agregar alergia"
+          placeholder="Escriba el principio activo y presione Enter"
+          [opciones]="sugerencias()"
+          [cargando]="buscando()"
+          [permitirLibre]="true"
+          [limpiarAlElegir]="true"
+          (consultar)="buscarPrincipios($event)"
+          (elegido)="agregarAlergia($event)"
+        />
+        @if (errorAlergias(); as msg) {
+          <p class="campo-error">{{ msg }}</p>
+        }
+        <p class="ayuda">Si el principio activo no existe, se crea al guardar.</p>
+      </fieldset>
+
+      <div class="acciones-fila">
+        <button class="boton" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Guardando…' : edicion ? 'Guardar cambios' : 'Crear paciente' }}
+        </button>
+        <a class="boton-secundario" routerLink="/pacientes">Cancelar</a>
+      </div>
+    </form>
+  }
+</div>
