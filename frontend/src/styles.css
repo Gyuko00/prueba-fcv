@@ -1,1 +1,108 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  /* Superficies y tinta */
+  --superficie: #f1f4f5;
+  --panel: #ffffff;
+  --borde: #cfd8dc;
+  --tinta: #14232b;
+  --tinta-suave: #4a5d66;
+
+  /* Marca: petróleo profundo */
+  --marca: #0e4a5a;
+  --marca-oscura: #093643;
+  --marca-clara: #dcebee;
+
+  /* Semánticos (texto sobre fondo claro >= 4.5:1) */
+  --error: #a4161a;
+  --error-fondo: #fdeceb;
+  --advertencia: #7a4a00;
+  --advertencia-fondo: #fff1cf;
+  --exito: #1b6137;
+  --exito-fondo: #e3f4e9;
+  --info: #134f8c;
+  --info-fondo: #e4eefa;
+
+  --radio: 6px;
+  --fuente: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.625rem;
+  font-weight: 650;
+}
+
+:focus-visible {
+  outline: 3px solid #1a73c8;
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--marca);
+  border-radius: var(--radio);
+  background: var(--marca);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--marca-oscura);
+}
+
+.boton:disabled {
+  background: #8aa3ab;
+  border-color: #8aa3ab;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

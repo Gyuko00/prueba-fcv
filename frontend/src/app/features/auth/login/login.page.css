@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+.login {
+  display: grid;
+  grid-template-columns: minmax(280px, 5fr) 7fr;
+  min-height: 100dvh;
+}
+.marca {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 3rem;
+  background: var(--marca);
+  color: #fff;
+}
+.marca-nombre {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.marca-sub {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  color: #c9e0e5;
+}
+.formulario {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 26rem);
+  padding: 2rem 1.5rem;
+}
+.intro {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+.campo {
+  display: grid;
+  gap: 0.375rem;
+}
+label {
+  font-weight: 600;
+}
+input {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #7a8d95;
+  border-radius: var(--radio);
+  background: var(--panel);
+  color: var(--tinta);
+  font: inherit;
+}
+input[aria-invalid='true'] {
+  border-color: var(--error);
+  border-width: 2px;
+}
+.campo-error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .marca {
+    padding: 1.5rem;
+  }
+  .marca-nombre {
+    font-size: 2rem;
+  }
+  .marca-sub {
+    font-size: 1rem;
+  }
+}

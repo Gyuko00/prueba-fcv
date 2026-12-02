@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+.saltar {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: var(--marca);
+  font-weight: 600;
+  z-index: 10;
+}
+.saltar:focus {
+  top: 0.5rem;
+}
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--marca);
+  color: #fff;
+}
+.app-nombre {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.usuario-datos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+.rol {
+  font-size: 0.8125rem;
+  color: #c9e0e5;
+}
+.salir {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid #fff;
+  border-radius: var(--radio);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.salir:hover {
+  background: #fff;
+  color: var(--marca);
+}
+.barra :focus-visible {
+  outline-color: #fff;
+}
+.nav {
+  background: var(--panel);
+  border-bottom: 1px solid var(--borde);
+  overflow-x: auto;
+}
+.nav ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 1rem;
+  list-style: none;
+}
+.nav a {
+  display: block;
+  padding: 0.875rem 1rem 0.75rem;
+  border-bottom: 4px solid transparent;
+  color: var(--tinta-suave);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav a:hover {
+  color: var(--tinta);
+}
+.nav a.activo {
+  border-bottom-color: var(--marca);
+  color: var(--marca);
+}
+.contenido {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.contenido:focus {
+  outline: none;
+}
+@media (max-width: 600px) {
+  .barra {
+    padding: 0.75rem 1rem;
+  }
+  .contenido {
+    padding: 1rem;
+  }
+}

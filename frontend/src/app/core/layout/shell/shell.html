@@ -1,0 +1,28 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <p class="app-nombre">Farmacia · Ventanilla de dispensación</p>
+  @if (sesion(); as s) {
+    <div class="usuario">
+      <span class="usuario-datos">
+        <strong>{{ s.username }}</strong>
+        <span class="rol">{{ etiquetaRol() }}</span>
+      </span>
+      <button type="button" class="salir" (click)="salir()">Salir</button>
+    </div>
+  }
+</header>
+
+<nav class="nav" aria-label="Principal">
+  <ul>
+    @for (e of enlaces(); track e.ruta) {
+      <li>
+        <a [routerLink]="e.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page">{{ e.etiqueta }}</a>
+      </li>
+    }
+  </ul>
+</nav>
+
+<main id="contenido" class="contenido" tabindex="-1">
+  <router-outlet />
+</main>
