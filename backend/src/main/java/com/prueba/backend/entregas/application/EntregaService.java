@@ -2,6 +2,7 @@ package com.prueba.backend.entregas.application;
 
 import java.time.Clock;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -47,13 +48,14 @@ public class EntregaService {
 
     @Transactional
     public EntregaResponse registrar(String numero, EntregaRequest request, Long usuarioId, String username) {
-        Formula formula = formulas.findByNumero(numero).orElseThrow(() -> formulaNoEncontrada(numero));
+        // Orden de bloqueos fijo: fórmula -> ítem -> lote. La fórmula se bloquea primero para que una
+        // entrega y una anulación simultáneas se serialicen; el orden único evita interbloqueos.
+        Formula formula = formulas.findParaActualizarByNumero(numero).orElseThrow(() -> formulaNoEncontrada(numero));
         if (formula.getEstado() != EstadoFormula.ACTIVA) {
             throw new ConflictoException("FORMULA_ANULADA",
                     "La fórmula " + numero + " está anulada: no se pueden registrar entregas.");
         }
 
-        // Orden de bloqueo fijo (ítem, luego lote) para evitar interbloqueos entre ventanillas.
         FormulaItem item = items.findParaActualizar(request.itemId())
                 .filter(i -> i.getFormula().getId().equals(formula.getId()))
                 .orElseThrow(() -> new RecursoNoEncontradoException("ITEM_NO_ENCONTRADO",
@@ -96,7 +98,7 @@ public class EntregaService {
                 .formulaItem(item)
                 .lote(lote)
                 .cantidad(cantidad)
-                .entregadaEn(clock.instant())
+                .entregadaEn(clock.instant().truncatedTo(ChronoUnit.MICROS))
                 .usuario(usuarios.getReferenceById(usuarioId))
                 .build());
         return new EntregaResponse(entrega.getId(), item.getId(), medicamento, lote.getCodigo(), cantidad,
@@ -106,11 +108,20 @@ public class EntregaService {
     @Transactional(readOnly = true)
     public List<EntregaResponse> historial(String numero) {
         Formula formula = formulas.findByNumero(numero).orElseThrow(() -> formulaNoEncontrada(numero));
-        return entregas.findHistorial(formula.getId()).stream()
-                .map(e -> new EntregaResponse(e.getId(), e.getFormulaItem().getId(),
-                        e.getFormulaItem().getMedicamento().getNombre(), e.getLote().getCodigo(), e.getCantidad(),
-                        e.getEntregadaEn(), e.getUsuario().getUsername(), null, null))
-                .toList();
+        return entregas.findHistorial(formula.getId()).stream().map(EntregaService::consultada).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public EntregaResponse obtener(String numero, Long id) {
+        return entregas.findDeFormula(numero, id).map(EntregaService::consultada).orElseThrow(() ->
+                new RecursoNoEncontradoException("ENTREGA_NO_ENCONTRADA",
+                        "La entrega no existe en la fórmula " + numero + "."));
+    }
+
+    private static EntregaResponse consultada(Entrega e) {
+        return new EntregaResponse(e.getId(), e.getFormulaItem().getId(),
+                e.getFormulaItem().getMedicamento().getNombre(), e.getLote().getCodigo(), e.getCantidad(),
+                e.getEntregadaEn(), e.getUsuario().getUsername(), null, null);
     }
 
     private void validarVigencia(Lote lote) {

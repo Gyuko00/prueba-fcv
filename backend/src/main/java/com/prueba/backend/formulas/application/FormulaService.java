@@ -1,6 +1,7 @@
 package com.prueba.backend.formulas.application;
 
 import java.time.Clock;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -95,7 +96,7 @@ public class FormulaService {
                 .numero(numero)
                 .paciente(paciente)
                 .estado(EstadoFormula.ACTIVA)
-                .creadaEn(clock.instant())
+                .creadaEn(clock.instant().truncatedTo(ChronoUnit.MICROS))
                 .creadaPor(username)
                 .build();
         for (FormulaRequest.ItemRequest item : request.items()) {
@@ -111,8 +112,9 @@ public class FormulaService {
 
     @Transactional
     public FormulaDetalle anular(String numero, AnulacionRequest request, String username) {
-        Formula formula = formulas.findByNumero(numero).orElseThrow(() -> noEncontrada(numero));
-        formula.anular(username, request.motivo().trim(), clock.instant());
+        // Orden de bloqueos: fórmula -> ítem -> lote (igual que en EntregaService.registrar).
+        Formula formula = formulas.findParaActualizarByNumero(numero).orElseThrow(() -> noEncontrada(numero));
+        formula.anular(username, request.motivo().trim(), clock.instant().truncatedTo(ChronoUnit.MICROS));
         return detalle(numero);
     }
 

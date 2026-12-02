@@ -33,13 +33,17 @@ public class EntregaController {
             @Valid @RequestBody EntregaRequest request, @AuthenticationPrincipal Jwt jwt) {
         Long usuarioId = ((Number) jwt.getClaim("uid")).longValue();
         EntregaResponse creada = servicio.registrar(numero, request, usuarioId, jwt.getSubject());
-        URI ubicacion = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/api/v1/entregas/{id}").buildAndExpand(creada.id()).toUri();
+        URI ubicacion = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(creada.id()).toUri();
         return ResponseEntity.created(ubicacion).body(creada);
     }
 
     @GetMapping
     public List<EntregaResponse> historial(@PathVariable String numero) {
         return servicio.historial(numero);
+    }
+
+    @GetMapping("/{id}")
+    public EntregaResponse obtener(@PathVariable String numero, @PathVariable Long id) {
+        return servicio.obtener(numero, id);
     }
 }

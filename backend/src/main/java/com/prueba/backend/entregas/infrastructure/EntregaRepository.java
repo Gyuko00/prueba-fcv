@@ -2,6 +2,7 @@ package com.prueba.backend.entregas.infrastructure;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -30,4 +31,8 @@ public interface EntregaRepository extends JpaRepository<Entrega, Long> {
     @Query("select e from Entrega e join fetch e.lote join fetch e.formulaItem i join fetch i.medicamento "
             + "join fetch e.usuario where i.formula.id = :formulaId order by e.entregadaEn desc, e.id desc")
     List<Entrega> findHistorial(@Param("formulaId") Long formulaId);
+
+    @Query("select e from Entrega e join fetch e.lote join fetch e.formulaItem i join fetch i.medicamento "
+            + "join fetch e.usuario where e.id = :id and i.formula.numero = :numero")
+    Optional<Entrega> findDeFormula(@Param("numero") String numero, @Param("id") Long id);
 }

@@ -6,15 +6,23 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.prueba.backend.formulas.domain.EstadoFormula;
 import com.prueba.backend.formulas.domain.Formula;
 
+import jakarta.persistence.LockModeType;
+
 public interface FormulaRepository extends JpaRepository<Formula, Long> {
 
     Optional<Formula> findByNumero(String numero);
+
+    /** Primer bloqueo del orden fijo fórmula -> ítem -> lote: serializa entregas y anulaciones de la misma fórmula. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select f from Formula f where f.numero = :numero")
+    Optional<Formula> findParaActualizarByNumero(@Param("numero") String numero);
 
     boolean existsByPacienteId(Long pacienteId);
 
