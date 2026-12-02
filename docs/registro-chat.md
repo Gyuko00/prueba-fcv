@@ -103,5 +103,24 @@ El detalle está en `DECISIONES.md`.
   - `3c09754` frontend base. Se coló el diálogo de confirmación, que el subagente creó en la fase 2 justo antes del commit; es un componente independiente y no rompe el build.
   - `360a59e` backend base.
 - La fase 2 del frontend, que estaba en curso, quedó fuera de los commits.
+- Después se commitearon `0e93361` (ventanilla de dispensación: 28 pruebas y build en verde) y `de0a05a` (docs).
+
+### 9. Permisos de los subagentes
+
+Los subagentes en segundo plano tuvieron varios rechazos de permiso al crear o editar archivos: `Formula.java`, `paged-model.ts`, historial de entregas, la proyección del listado de fórmulas y los modelos de `formulas`. Ninguno intentó saltarse el rechazo con trucos: o lo resolvieron en otro archivo o se detuvieron a reportar.
+
+> "revisa porfa de nuevo lo que quedó rechazado, myb fue sin querer"
+
+- Se reintentaron las escrituras. `PagedModel` quedó en `core/http` y el historial pasó a ser un componente propio.
+- A pedido del usuario se creó `.claude/settings.local.json`, que no va a Git. Permite editar solo `backend/**`, `frontend/**` y `docs/**`, y niega leer o editar cualquier `.env`.
+- El usuario cambió `DB_URL` a localhost y agregó `JWT_SECRET` y `APP_SEED_PASSWORD`. Esta última es la contraseña de los usuarios de demo (`auxiliar`, `regente`, `medico`); el seeder solo los crea con la tabla vacía. Por eso se le pidió al backend que deje la tabla `usuario` vacía al terminar.
+
+### 10. GitLab
+
+> "también necesito montar el entorno de gitlab para probar el proyecto"
+
+- Se le preguntó al usuario: quiere un **pipeline de CI en GitLab** y todavía no tiene cuenta ni proyecto.
+- Se creó `.gitlab-ci.yml` con las etapas test y build para backend y frontend. Las pruebas de integración usan Testcontainers sobre Docker-in-Docker y no hay secretos en el pipeline.
+- El usuario debe crear el proyecto en gitlab.com, agregar el remoto y subir la rama.
 
 ---

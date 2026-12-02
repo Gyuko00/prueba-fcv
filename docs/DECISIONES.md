@@ -174,6 +174,20 @@ Orden de evaluación al entregar: RN1 → RN7 (primero la seguridad del paciente
 - **Frontend:**
 - **Resultado:**
 
+### Integración continua (GitLab CI — `.gitlab-ci.yml`)
+
+| Job | Etapa | Qué hace |
+|---|---|---|
+| `backend:test` | test | `mvnw verify` en `eclipse-temurin:25-jdk` con un servicio `docker:dind` para que Testcontainers levante PostgreSQL. Publica los reportes JUnit en el MR. |
+| `frontend:test` | test | `npm ci` + `ng test --watch=false` (Vitest con jsdom, sin navegador) en `node:24`. |
+| `backend:build` | build | `mvnw package` → artefacto `.jar` (1 semana). |
+| `frontend:build` | build | `ng build` → artefacto `dist/` (1 semana). |
+
+- Un solo pipeline por cambio: en los MR, o en los push a ramas sin MR abierto (`workflow:rules`).
+- Caché de `.m2` por `pom.xml` y de `.npm` por `package-lock.json`.
+- No hay secretos en el pipeline. El `JWT_SECRET` de las pruebas es efímero (aleatorio en cada job), la BD es un contenedor desechable y los usuarios de prueba los crea cada test.
+- Los jobs de build dependen (`needs`) de las pruebas de su propio componente, así backend y frontend avanzan en paralelo.
+
 ## 9. Uso de IA en el desarrollo
 
 - El contexto del proyecto está en `CLAUDE.md` (convenciones, flujo, criterios de calidad).
