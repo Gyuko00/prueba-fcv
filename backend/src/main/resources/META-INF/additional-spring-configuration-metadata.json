@@ -1,0 +1,38 @@
+{
+  "properties": [
+    {
+      "name": "farmacia.entrega.dias-minimos-vigencia",
+      "type": "java.lang.Integer",
+      "description": "Días mínimos de vigencia que debe tener un lote para poder entregarse (RN5). Con menos días el lote se bloquea como próximo a vencer.",
+      "defaultValue": 15
+    },
+    {
+      "name": "farmacia.zona-horaria",
+      "type": "java.lang.String",
+      "description": "Zona horaria (ID de java.time.ZoneId) del reloj de la aplicación, usada para calcular el vencimiento de los lotes.",
+      "defaultValue": "America/Bogota"
+    },
+    {
+      "name": "security.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Secreto HS256 para firmar los JWT (mínimo 32 bytes). Se toma de la variable de entorno JWT_SECRET."
+    },
+    {
+      "name": "security.jwt.expiracion",
+      "type": "java.time.Duration",
+      "description": "Vigencia de los tokens emitidos en el login (por defecto, un turno de 8 horas).",
+      "defaultValue": "8h"
+    },
+    {
+      "name": "app.cors.origen",
+      "type": "java.lang.String",
+      "description": "Origen permitido por CORS (el frontend).",
+      "defaultValue": "http://localhost:4200"
+    },
+    {
+      "name": "app.seed.password",
+      "type": "java.lang.String",
+      "description": "Contraseña de los usuarios de demo (auxiliar, regente, medico) creados por el seeder en el perfil dev. Se toma de APP_SEED_PASSWORD."
+    }
+  ]
+}
