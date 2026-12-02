@@ -122,5 +122,26 @@ Los subagentes en segundo plano tuvieron varios rechazos de permiso al crear o e
 - Se le preguntó al usuario: quiere un **pipeline de CI en GitLab** y todavía no tiene cuenta ni proyecto.
 - Se creó `.gitlab-ci.yml` con las etapas test y build para backend y frontend. Las pruebas de integración usan Testcontainers sobre Docker-in-Docker y no hay secretos en el pipeline.
 - El usuario debe crear el proyecto en gitlab.com, agregar el remoto y subir la rama.
+- El usuario creó el proyecto (https://gitlab.com/Gyuko00/prueba-fcv) con "No deployment planned", sin README ni SAST, para que el repo quedara vacío. Se agregó el remoto `gitlab`.
+
+### 11. Cierre de fases
+
+- `1c3a28a` backend fase 2. Verificado con curl: cada código de error, 403 por rol, F-30001 creada y la BD revertida.
+- `373f5fb` frontend fase 3: 56 pruebas y build en verde.
+- `b2077b4` correcciones:
+  - la anulación y la entrega bloquean la fórmula, así que no hay carrera entre ellas;
+  - los instantes se guardan truncados a microsegundos;
+  - el `Location` de la entrega apunta a un GET que existe.
+- Desviación documentada: con la fecha real, F-21050 (Wilson) se bloquea antes por lote vencido. La regla RN6 se verificó con F-21755.
+
+### 12. Cierre por tiempo
+
+> "quedan 12 min mi lider, falta mucho?"
+
+- Se priorizó lo siguiente:
+  - pruebas unitarias del núcleo (vigencia y reglas de entrega) con el subagente `tester`, con alcance mínimo;
+  - documentación de pruebas y mejoras;
+  - push a GitLab.
+- La revisión con `revisor`, las pruebas de contrato y la integración con Testcontainers quedan registradas como mejoras en `DECISIONES.md` §10.
 
 ---

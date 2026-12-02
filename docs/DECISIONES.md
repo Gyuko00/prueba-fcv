@@ -171,8 +171,15 @@ Orden de evaluación al entregar: RN1 → RN7 (primero la seguridad del paciente
 ## 8. Pruebas
 
 - **Backend:**
-- **Frontend:**
-- **Resultado:**
+  - Pruebas unitarias de `VigenciaLote` (bordes 0, 14 y 15 días) y de `EntregaService` (cada RN y el camino feliz).
+  - Verificación de punta a punta con curl sobre la BD real, con más de 30 casos: cada código de error, 403 por rol y el lock entre anulación y entrega. Después se revirtieron los datos.
+- **Frontend:** 56 pruebas Vitest en 14 archivos:
+  - interceptores y guards;
+  - servicios HTTP con `HttpTestingController`;
+  - formularios (entrega, fórmula, paciente, lote);
+  - render de alergia y lotes bloqueados;
+  - diálogo con motivo.
+- **Resultado:** frontend en verde (`ng test` + `ng build`). El resultado del backend está en `registro-chat.md`.
 
 ### Integración continua (GitLab CI — `.gitlab-ci.yml`)
 
@@ -200,4 +207,18 @@ Orden de evaluación al entregar: RN1 → RN7 (primero la seguridad del paciente
 
 ## 10. Mejoras con más tiempo
 
--
+- **Pruebas backend completas:**
+  - `@WebMvcTest` de contrato (400/401/403/404/409/422 con `codigo`);
+  - integración con Testcontainers (migraciones V1+V2 y seed);
+  - una prueba de concurrencia: dos entregas simultáneas no superan lo formulado.
+  - Las reglas sí se verificaron de punta a punta con curl (ver `registro-chat.md`).
+- **Revisión final** con el subagente `revisor` (seguridad, N+1, transacciones).
+- **Inventario:** ajustes y entradas con traza; auditoría genérica de cambios de catálogo.
+- **Medicamentos combinados** (varios principios activos por medicamento: relación N:M).
+- **Docker y Kubernetes:** Dockerfiles, `docker-compose` con PostgreSQL y despliegue desde el pipeline.
+- **Module Federation:** convertir cada feature en un remote. Ya no hay imports entre features.
+- **Seguridad:**
+  - limitar intentos de login (rate limiting);
+  - refresh tokens;
+  - token en cookie `HttpOnly` en lugar de `sessionStorage`.
+- **Pendiente del acta:** confirmar por escrito con la regente el umbral de 15 días.
