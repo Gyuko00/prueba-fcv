@@ -131,6 +131,11 @@ Errores de negocio: `ProblemDetail { type, title, status, detail, codigo, ...ext
 | 8 | JWT con `oauth2-resource-server` (Nimbus, HS256) | Librería jjwt | Viene con Spring, sin dependencia de terceros |
 | 9 | Usuarios de demo creados por un seeder con perfil `dev` y contraseña desde `.env` | Insertar usuarios en una migración | No dejar credenciales en el código |
 | 10 | `Clock` como bean (America/Bogota) | `LocalDate.now()` directo | Para probar los bordes de vencimiento |
+| 11 | Login sin enumeración de usuarios: el mismo 401 `CREDENCIALES_INVALIDAS` y una comparación BCrypt contra un hash ficticio aunque el usuario no exista | Responder "usuario no existe" | Ni el mensaje ni el tiempo de respuesta revelan qué usuarios existen |
+| 12 | `GlobalExceptionHandler` extiende `ResponseEntityExceptionHandler` | Manejar solo las excepciones propias | Los cuerpos mal formados, los métodos no soportados, etc. también responden `ProblemDetail` y no 500 |
+| 13 | Entidades sin setters (`@Getter` + `@Builder`); los cambios de estado son métodos de dominio | `@Data` de Lombok | Evita entidades anémicas y que hashCode/equals rompan los Set de Hibernate |
+| 14 | `open-in-view=false` | Dejar el valor por defecto | Obliga a cargar lo necesario dentro de la transacción (JOIN FETCH) y evita N+1 ocultos en la serialización |
+| 15 | Trabajo en la rama `feat/dispensacion` con un commit por fase o funcionalidad | Commits directos a `main` / un solo commit al final | Queda la traza de versiones de cada fase y se integra a `main` con todo verificado |
 
 ## 6. Validaciones y reglas de negocio
 
@@ -151,7 +156,17 @@ Orden de evaluación al entregar: RN1 → RN7 (primero la seguridad del paciente
 
 ## 7. Seguridad
 
--
+- JWT HS256 stateless con `spring-boot-starter-oauth2-resource-server` y expiración de 8 h. El claim `rol` se mapea a `ROLE_<rol>`; la autorización va con `@PreAuthorize` en el backend.
+- Contraseñas con BCrypt. El login no revela si un usuario existe (decisión 11).
+- Los secretos van en `backend/.env`, que está en `.gitignore`: `DB_*`, `JWT_SECRET` (≥ 32 bytes; la app no arranca si es más corto) y `APP_SEED_PASSWORD`. `.env.example` documenta las variables sin valores.
+- Los errores 401, 403, 404, 409, 422 y 500 salen como `ProblemDetail` sin stack traces ni mensajes internos. `DataIntegrityViolationException` se responde con un 409 genérico.
+- CORS restringido a `http://localhost:4200`. CSRF deshabilitado porque la API usa Bearer y no hay cookies.
+- `show-sql=false` y no se registran contraseñas ni datos clínicos en el log.
+- Frontend:
+  - el token se guarda en `sessionStorage` y se pierde al cerrar la pestaña;
+  - el interceptor solo envía el token hacia `apiUrl`;
+  - el `returnUrl` se valida para evitar redirecciones abiertas;
+  - los guards son UX: la autorización real la hace el backend.
 
 ## 8. Pruebas
 

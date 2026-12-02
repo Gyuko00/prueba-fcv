@@ -86,5 +86,22 @@ El detalle está en `DECISIONES.md`.
   - El guard revisa en cada navegación si la sesión ya expiró.
 - **Incidente en el backend:** el sistema de permisos rechazó que el subagente escribiera `Formula.java`. El subagente no intentó saltarse el rechazo: se detuvo y lo reportó. La sesión principal escribió la entidad con la especificación que dejó el subagente, y este siguió con la verificación.
 - **Contrato de DTO:** quedó fijado en `DECISIONES.md` §4 para que el backend y el frontend avancen en paralelo en la fase 2. El frontend arrancó con la ventanilla de dispensación.
+- **Resultado del backend en la fase 1:**
+  - Compila y arranca con `ddl-auto=validate`; Flyway aplicó V1 y V2.
+  - Los datos del legado quedaron bien: 9 pacientes, 10 lotes, 10 fórmulas, F-21420 con 30 y F-21640 ANULADA.
+  - El login devuelve el token. Las credenciales erróneas y el usuario inexistente dan el mismo 401, y sin token responde 401 como ProblemDetail.
+  - El 403 queda por verificar cuando exista el primer endpoint con rol.
+- **Hallazgo:** `DB_URL` en `backend/.env` apunta a un host remoto (10.20.30.15) al que no hay conexión. El subagente usó `localhost` como variable temporal y no tocó el `.env`. Queda pendiente que el usuario lo confirme.
+
+### 8. El usuario pide commits por fase
+
+> "vamos a hacer el commit por fases para dejar el trazado de las version"
+
+- Se creó la rama `feat/dispensacion`. No se ha hecho push.
+- Commits:
+  - `08f6c75` docs: análisis, requerimientos y plan.
+  - `3c09754` frontend base. Se coló el diálogo de confirmación, que el subagente creó en la fase 2 justo antes del commit; es un componente independiente y no rompe el build.
+  - `360a59e` backend base.
+- La fase 2 del frontend, que estaba en curso, quedó fuera de los commits.
 
 ---
