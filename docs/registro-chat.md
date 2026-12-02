@@ -1,0 +1,90 @@
+# Registro del chat de desarrollo (con Claude Code)
+
+> Bitácora de la conversación con el asistente: qué se pidió, qué se respondió y qué se decidió.
+> Las decisiones técnicas con su justificación están en `DECISIONES.md`.
+
+---
+
+## Sesión 1 — 2026-12-02 · Análisis y plan
+
+### 1. Lo que pidió el usuario
+
+Pidió revisar su interpretación del caso a partir del acta `docs/contexto/comite-inicial.md`, pulir los requerimientos, revisar que las relaciones estén bien planteadas, trazar el plan siguiendo `CLAUDE.md` e ir guardando un registro del chat en un `.md`.
+
+Su análisis inicial fue este:
+- Clases: PACIENTES (nombre, cédula, dirección, HC, celular, correo), MEDICAMENTOS (laboratorio, código, cantidad de tabletas, nombre, principio activo, vencimiento, fabricación, lote), LOTE_MEDICAMENTO (entradas y salidas), LOTES, AUDITORÍA, ENTREGA_MEDICAMENTO (cédula, medicamento, fórmula) y FORMULA (código, cédula, medicamentos[], activa).
+- Requerimientos:
+  - Si la fórmula está anulada, no se entrega.
+  - No se puede entregar más de lo formulado.
+  - Se permite entregar por lotes.
+  - Se bloquean los lotes vencidos y los que vencen en menos de 15 días.
+  - Se bloquea la entrega si el paciente es alérgico al principio activo.
+
+### 2. Lo que revisó el asistente
+
+Leyó el acta, el listado del sistema viejo (`docs/contexto/bd_excel.md`), `CLAUDE.md`, `DECISIONES.md` y el estado del repo (backend y frontend recién creados, sin código).
+
+### 3. Lo que encontró
+
+- **Relaciones:**
+  - Vencimiento y número de lote son datos del **lote**, no del medicamento.
+  - `LOTE_MEDICAMENTO` sobra, porque Lote → Medicamento es muchos a uno.
+  - La entrega debe apuntar a ítem de fórmula + lote. Repetir cédula y medicamento permitiría datos contradictorios.
+  - La fórmula necesita ítems (FORMULA 1─N FORMULA_ITEM).
+  - Las alergias deben guardarse contra un catálogo de principios activos.
+- **Requerimientos que faltaban:**
+  - descontar existencias del lote;
+  - mostrar cuánto falta por reclamar;
+  - decir por qué no deja entregar.
+- **"Por lotes" en realidad es "por partes":** el acta habla de entregas parciales en el tiempo.
+- **Fuera de alcance (lo dijo el comité):** robot dispensador, facturación y devoluciones.
+- **Data del legado:**
+  - La columna `lote` es un cruce con todos los lotes del medicamento, no el lote de donde salió cada entrega. Por eso F-21420 lleva 30 entregados en total, no 60.
+  - El estado y las alergias vienen escritos de varias formas.
+  - Gladys aparece dos veces.
+  - Dayana tiene `NaN` en entregado.
+  - El caso de Wilson (120 entregadas con fórmula de 90) se conserva tal cual como evidencia.
+
+### 4. Preguntas y respuestas
+
+| Pregunta | Respuesta del usuario |
+|---|---|
+| ¿Qué alcance funcional? | **Ventanilla + CRUD básico** (pacientes, medicamentos, lotes, fórmulas) |
+| ¿Autenticación? | **JWT con roles** (AUXILIAR, REGENTE, MEDICO) para saber quién entregó |
+| ¿Qué datos del paciente? | **Solo lo necesario**: documento, nombre y alergias (sin HC ni contacto) |
+| ¿Auditoría? | **Las entregas como traza inmutable** + datos de anulación en la fórmula |
+
+### 5. Corrección del usuario durante la planeación
+
+El asistente había corregido el umbral a 30 días porque eso dice el acta. El usuario aclaró:
+> "El plazo de vencimiento para el bloqueo sí son 15 días, estaba corregido en otro archivo"
+
+Queda en **15 días**, configurable (`farmacia.entrega.dias-minimos-vigencia`). La diferencia con el acta queda anotada en `DECISIONES.md`.
+
+### 6. Plan aprobado
+
+El plan quedó aprobado con:
+- 10 reglas de negocio (RN1-RN10), cada una con su código de error;
+- modelo de 9 tablas con Flyway;
+- API REST `/api/v1`;
+- frontend modular (core/shared/features);
+- fases con subagentes (backend-dev, frontend-dev, tester, revisor) y su verificación.
+
+El detalle está en `DECISIONES.md`.
+
+### 7. Ejecución
+
+- **Fase 0:** se llenó `DECISIONES.md` con los requerimientos, supuestos, hallazgos del legado, modelo, API, decisiones y reglas. Se creó este registro.
+- **Fase 1 (dos subagentes en paralelo):**
+  - `backend-dev` (Sonnet): dependencias, `shared` (ProblemDetail, Clock, normalizador, seguridad JWT), migraciones Flyway V1 (esquema) y V2 (legado normalizado), autenticación y entidades.
+  - `frontend-dev` (Sonnet): `core` (auth, interceptores, guards), `shared`, login, layout por rol y rutas lazy.
+  - Van en paralelo porque el contrato del login ya estaba fijado.
+- **Resultado del frontend en la fase 1:** build correcto y 10 pruebas pasando (lo verificó la sesión principal).
+  - La sesión vive en un signal y se guarda en `sessionStorage`.
+  - El interceptor convierte cada `ProblemDetail` en un `ApiError`.
+  - El `returnUrl` se valida para evitar redirecciones abiertas.
+  - El guard revisa en cada navegación si la sesión ya expiró.
+- **Incidente en el backend:** el sistema de permisos rechazó que el subagente escribiera `Formula.java`. El subagente no intentó saltarse el rechazo: se detuvo y lo reportó. La sesión principal escribió la entidad con la especificación que dejó el subagente, y este siguió con la verificación.
+- **Contrato de DTO:** quedó fijado en `DECISIONES.md` §4 para que el backend y el frontend avancen en paralelo en la fase 2. El frontend arrancó con la ventanilla de dispensación.
+
+---
