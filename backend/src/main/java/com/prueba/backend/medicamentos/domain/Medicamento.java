@@ -34,6 +34,11 @@ public class Medicamento {
     @JoinColumn(name = "principio_activo_id", nullable = false)
     private PrincipioActivo principioActivo;
 
+    public void actualizar(String nombre, PrincipioActivo principioActivo) {
+        this.nombre = nombre;
+        this.principioActivo = principioActivo;
+    }
+
     @Override
     public boolean equals(Object o) {
         return o instanceof Medicamento otro && id != null && id.equals(otro.getId());

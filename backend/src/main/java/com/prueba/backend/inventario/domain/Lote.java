@@ -44,6 +44,17 @@ public class Lote {
     @Column(nullable = false)
     private int existencias;
 
+    public void descontar(int cantidad) {
+        if (cantidad <= 0 || cantidad > existencias) {
+            throw new IllegalStateException("Cantidad a descontar inválida para el lote " + codigo);
+        }
+        existencias -= cantidad;
+    }
+
+    public void corregirVencimiento(LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
+    }
+
     @Override
     public boolean equals(Object o) {
         return o instanceof Lote otro && id != null && id.equals(otro.getId());

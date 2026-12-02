@@ -46,6 +46,13 @@ public class Paciente {
     @Builder.Default
     private Set<PrincipioActivo> alergias = new HashSet<>();
 
+    public void actualizar(String documento, String nombre, Set<PrincipioActivo> nuevasAlergias) {
+        this.documento = documento;
+        this.nombre = nombre;
+        alergias.retainAll(nuevasAlergias);
+        alergias.addAll(nuevasAlergias);
+    }
+
     @Override
     public boolean equals(Object o) {
         return o instanceof Paciente otro && id != null && id.equals(otro.getId());

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.prueba.backend.pacientes.domain.Paciente;
+import com.prueba.backend.shared.ConflictoException;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -66,6 +67,16 @@ public class Formula {
     @Builder.Default
     @OneToMany(mappedBy = "formula", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FormulaItem> items = new ArrayList<>();
+
+    public void anular(String usuario, String motivo, Instant instante) {
+        if (estado == EstadoFormula.ANULADA) {
+            throw new ConflictoException("FORMULA_YA_ANULADA", "La fórmula " + numero + " ya está anulada.");
+        }
+        estado = EstadoFormula.ANULADA;
+        anuladaPor = usuario;
+        anuladaEn = instante;
+        motivoAnulacion = motivo;
+    }
 
     @Override
     public boolean equals(Object o) {

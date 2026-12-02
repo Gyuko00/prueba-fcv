@@ -36,7 +36,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ReglaNegocioException.class)
     ProblemDetail reglaNegocio(ReglaNegocioException ex) {
-        return problema(HttpStatus.UNPROCESSABLE_CONTENT, ex.getCodigo(), ex.getMessage());
+        ProblemDetail problema = problema(HttpStatus.UNPROCESSABLE_CONTENT, ex.getCodigo(), ex.getMessage());
+        ex.getExtras().forEach(problema::setProperty);
+        return problema;
+    }
+
+    @ExceptionHandler(SolicitudInvalidaException.class)
+    ProblemDetail solicitudInvalida(SolicitudInvalidaException ex) {
+        return problema(HttpStatus.BAD_REQUEST, ex.getCodigo(), ex.getMessage());
     }
 
     @ExceptionHandler(AutenticacionException.class)
